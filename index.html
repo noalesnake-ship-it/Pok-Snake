@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f2a22">
+  <title>PokeSnake</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <p id="chargement">🐍 Chargement…</p>
+
+  <!-- CONNEXION / INSCRIPTION -->
+  <section id="ecran-auth" class="auth" hidden>
+    <h1 class="logo">🐍 PokeSnake</h1>
+    <form id="form-auth">
+      <label>Pseudo
+        <input id="pseudo" autocomplete="username" autocapitalize="none" autocorrect="off" maxlength="20" required>
+      </label>
+      <label>Mot de passe (6 caractères minimum)
+        <input id="mdp" type="password" autocomplete="current-password" minlength="6" required>
+      </label>
+      <button class="btn principal" value="connexion">Se connecter</button>
+      <button class="btn" value="inscription">Créer mon compte</button>
+      <p id="erreur-auth" class="erreur" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- JEU -->
+  <div id="jeu" hidden>
+    <header>
+      <span id="nom-joueur"></span>
+      <span id="reserve" class="pastille"></span>
+    </header>
+
+    <main>
+      <section id="vue-boosters" class="vue">
+        <div id="apercu" class="apercu"></div>
+        <div id="packs" class="packs"></div>
+        <p id="aide-pack" class="aide"></p>
+        <button id="btn-ouvrir" class="btn principal">Ouvrir le booster</button>
+        <button id="btn-chances" class="btn">Chances d'obtention</button>
+      </section>
+
+      <section id="vue-collection" class="vue" hidden>
+        <h2 id="titre-collection">Ma collection</h2>
+        <div id="grille" class="grille"></div>
+      </section>
+
+      <section id="vue-creer" class="vue" hidden>
+        <h2>Nouveau booster</h2>
+        <form id="form-pack">
+          <label>Nom du booster <input id="pack-nom" maxlength="24" required></label>
+          <p class="libelle">Photo du booster</p>
+          <div class="choix-photo">
+            <label class="btn">📷 Photo<input type="file" accept="image/*" capture="environment" data-cible="pack" hidden></label>
+            <label class="btn">🖼️ Galerie<input type="file" accept="image/*" data-cible="pack" hidden></label>
+          </div>
+          <img id="pack-photo" class="vignette" alt="Photo du booster" hidden>
+          <button class="btn principal">Créer le booster</button>
+        </form>
+
+        <h2>Nouvelle carte</h2>
+        <form id="form-carte">
+          <label>Nom de la carte <input id="carte-nom" maxlength="20" required></label>
+          <label>Dans quel booster ? <select id="carte-pack" required></select></label>
+          <label>Rareté <select id="carte-rarete"></select></label>
+          <p class="libelle">Photo de la carte</p>
+          <div class="choix-photo">
+            <label class="btn">📷 Photo<input type="file" accept="image/*" capture="environment" data-cible="carte" hidden></label>
+            <label class="btn">🖼️ Galerie<input type="file" accept="image/*" data-cible="carte" hidden></label>
+          </div>
+          <img id="carte-photo" class="vignette" alt="Photo de la carte" hidden>
+          <fieldset>
+            <legend>Pouvoir 1</legend>
+            <label>Nom <input id="p1-nom" maxlength="24" required></label>
+            <label>Attaque (0 à 500) <input id="p1-att" type="number" inputmode="numeric" min="0" max="500" step="1" required></label>
+          </fieldset>
+          <fieldset>
+            <legend>Pouvoir 2</legend>
+            <label>Nom <input id="p2-nom" maxlength="24" required></label>
+            <label>Attaque (0 à 500) <input id="p2-att" type="number" inputmode="numeric" min="0" max="500" step="1" required></label>
+          </fieldset>
+          <button class="btn principal">Créer la carte</button>
+        </form>
+
+        <h2>Gérer les boosters</h2>
+        <div id="liste-packs"></div>
+      </section>
+
+      <section id="vue-compte" class="vue" hidden>
+        <h2>Mon compte</h2>
+        <p id="info-compte"></p>
+        <button id="btn-deconnexion" class="btn">Se déconnecter</button>
+      </section>
+    </main>
+
+    <nav>
+      <button data-vue="boosters" class="actif">🎁<small>Boosters</small></button>
+      <button data-vue="collection">📒<small>Collection</small></button>
+      <button data-vue="creer" id="onglet-creer" hidden>➕<small>Créer</small></button>
+      <button data-vue="compte">👤<small>Compte</small></button>
+    </nav>
+  </div>
+
+  <!-- FENÊTRE (ouverture de booster, détail de carte, chances) -->
+  <dialog id="fenetre">
+    <div id="contenu"></div>
+    <button id="btn-fermer" class="btn">Fermer</button>
+  </dialog>
+
+  <p id="message" role="status"></p>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function connecte() { return request.auth != null; }
+    function admin() {
+      return connecte() && request.auth.token.email == 'noalesnake@pokesnake.example.com';
+    }
+    function pouvoirValide(p) {
+      return p.nom is string && p.nom.size() <= 24
+        && p.attaque is int && p.attaque >= 0 && p.attaque <= 500;
+    }
+
+    match /packs/{id} {
+      allow read: if connecte();
+      allow write: if admin();
+    }
+
+    match /cartes/{id} {
+      allow read: if connecte();
+      allow create, update: if admin()
+        && request.resource.data.pouvoirs.size() == 2
+        && pouvoirValide(request.resource.data.pouvoirs[0])
+        && pouvoirValide(request.resource.data.pouvoirs[1]);
+      allow delete: if admin();
+    }
+
+    match /joueurs/{uid} {
+      allow read, write: if connecte() && request.auth.uid == uid;
+      match /collection/{carteId} {
+        allow read, write: if connecte() && request.auth.uid == uid;
+      }
+    }
+  }
+}
