@@ -1,34 +1,37 @@
-# 🐍 PokeSnake
+# 🐍 PokeSnake (version Supabase)
 
-Jeu de cartes à collectionner : **NoaLeSnake** crée les boosters et les cartes, les joueurs les ouvrent.
+**NoaLeSnake** crée les boosters et les cartes, les joueurs les ouvrent.
 
-## 1. Firebase (gratuit, environ 10 minutes)
+## 1. Supabase
 
-1. Va sur https://console.firebase.google.com et crée un **nouveau** projet (ne réutilise pas celui d'une autre application : les règles seraient écrasées).
-2. **Authentication** → Commencer → Méthode de connexion → active **E-mail/Mot de passe**.
-3. **Firestore Database** → Créer une base → mode production → région en Europe.
-4. Onglet **Règles** de Firestore : efface tout, colle le contenu de `firestore.rules`, puis **Publier**.
-5. Roue ⚙️ → Paramètres du projet → Vos applications → icône **Web `</>`** → copie `apiKey`, `authDomain`, `projectId`, `appId` dans `firebase-config.js`.
+1. De préférence, crée un **nouveau projet** (l'offre gratuite en autorise 2 actifs).
+2. **SQL Editor** → New query → colle tout `supabase.sql` → **Run**.
+3. **Authentication → Sign In / Providers → Email** : laisse Email activé et **désactive « Confirm email »**.
+4. Copie l'adresse du projet et la clé **publishable** dans `supabase-config.js`.
+   Ne mets jamais la clé `secret` / `service_role` dans GitHub.
 
 ## 2. GitHub Pages
 
-1. Crée un dépôt `pokesnake`.
-2. **Add file → Upload files** : envoie tous les fichiers à la racine.
-3. **Settings → Pages** → Branch : `main`, dossier `/ (root)` → Save.
-4. Le jeu sera à `https://TON-COMPTE.github.io/pokesnake/`.
-5. Dans Firebase : Authentication → Paramètres → Domaines autorisés → ajoute `TON-COMPTE.github.io`.
+Envoie à la racine du dépôt : `index.html`, `style.css`, `app.js`, `supabase-config.js`.
+Si tu avais mis l'ancienne version, supprime `firebase-config.js` et `firestore.rules`.
+Puis **Settings → Pages** → branche `main`, dossier `/ (root)`.
 
-## 3. IMPORTANT : tout de suite après la mise en ligne
+## 3. Donner les droits admin à Noa
 
-Noa doit **créer le compte `NoaLeSnake` AVANT de partager le lien**.
-Le premier qui prend ce pseudo devient administrateur.
+1. Noa ouvre le jeu et crée le compte `NoaLeSnake`.
+2. Dans Supabase → SQL Editor, lance :
 
-Ensuite : onglet ➕ → créer un booster (nom + photo) → créer des cartes dedans.
+```sql
+update public.ps_profils set admin = true where lower(pseudo) = 'noalesnake';
+```
+
+3. Noa recharge la page : l'onglet ➕ apparaît.
+
+Si quelqu'un a pris le pseudo avant lui : supprime ce compte dans Authentication → Users, puis recommence.
 
 ## À savoir
 
-- Mot de passe oublié : pas de récupération (aucun vrai e-mail). Supprime le compte dans Authentication puis recrée-le (la collection de ce compte est perdue).
-- N'importe qui ayant le lien peut s'inscrire et voir les cartes : évite les photos de visages ou de lieux reconnaissables.
-- Le tirage se fait dans le téléphone : un joueur qui s'y connaît pourrait tricher. Suffisant entre proches, pas pour un jeu public.
-- Les photos sont réduites et rangées dans Firestore, car le stockage de fichiers Firebase demande l'offre avec carte bancaire.
-- Si tu changes `CARTES_PAR_BOOSTER`, `BOOSTERS_MAX` ou `MINUTES_RECHARGE` : c'est dans `firebase-config.js`.
+- L'offre gratuite met le projet en pause après une semaine sans activité : relance-le depuis le tableau de bord.
+- Toute personne ayant le lien du jeu peut s'inscrire et voir les cartes. Les photos sont aussi visibles par qui a leur adresse. Évite les visages.
+- Mot de passe oublié : pas de récupération. Supprime le compte et recrée-le (collection perdue).
+- Pour changer le nombre de boosters ou le délai : modifie `c_max`, `c_minutes`, `c_cartes` dans `supabase.sql` (ils apparaissent dans les deux fonctions) et relance le script.
