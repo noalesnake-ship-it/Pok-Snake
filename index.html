@@ -1,118 +1,407 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0f2a22">
-  <title>PokeSnake</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
+<title>Mon Journal</title>
+<meta name="theme-color" content="#17110c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Journal">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:"Monocraft";src:url("Monocraft.ttf") format("truetype");font-display:block}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;color:#fff;background:#17110c}
+body{
+  font-family:"Monocraft",monospace;
+  font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;
+  -webkit-text-size-adjust:100%;touch-action:manipulation;
+  background:radial-gradient(ellipse at 50% 28%,#3b2a1b 0%,#1d150e 55%,#120d09 100%);
+}
+button,input,textarea{font-family:inherit;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+
+/* ---------- écrans ---------- */
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
+.screen.actif{display:flex}
+.logo{width:128px;height:128px;image-rendering:pixelated;animation:flotte 3s ease-in-out infinite}
+@keyframes flotte{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.logo{animation:none}}
+h1{margin:0;font-size:34px;line-height:1.15;font-weight:400;text-shadow:4px 4px 0 #000}
+h2{margin:0;font-size:24px;line-height:1.2;font-weight:400;text-shadow:3px 3px 0 #000}
+.sous{margin:0;font-size:14px;line-height:1.5;color:#c6c6c6;text-shadow:2px 2px 0 #2a2a2a;max-width:300px}
+.lab{font-size:14px;color:#d8d8d8;text-shadow:2px 2px 0 #2a2a2a;margin-bottom:-6px}
+.erreur{min-height:20px;margin:0;font-size:14px;color:#ff6b6b;text-shadow:2px 2px 0 #3a0000;max-width:300px}
+.pied{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;margin:0;font-size:12px;color:#8a7b6a}
+
+/* boutons façon Minecraft (texture du bouton fournie) */
+.btn{width:260px;height:53px;padding:0 10px;border:0;border-radius:0;cursor:pointer;
+  background:url("bouton.png") center/100% 100% no-repeat;image-rendering:pixelated;
+  color:#fff;font-size:16px;text-shadow:2px 2px 0 #3f3f3f}
+.btn:hover,.btn:focus-visible{filter:brightness(1.3);color:#ffffa0;outline:none}
+.btn:active{filter:brightness(.85)}
+.btn[disabled]{filter:brightness(.6);cursor:wait}
+.btn.petit{width:200px;height:41px;font-size:14px}
+.lien{background:none;border:0;color:#b8a88f;font-size:14px;cursor:pointer;padding:8px 12px;text-shadow:2px 2px 0 #2a2a2a}
+.lien:hover,.lien:focus-visible{color:#ffffa0;outline:none}
+
+/* champs façon Minecraft */
+.champ{width:260px;height:48px;padding:0 12px;border:3px solid #a0a0a0;border-radius:0;outline:none;
+  background:#000;color:#fff;font-size:18px;text-align:center}
+.champ:focus{border-color:#fff}
+.champ::placeholder{color:#666}
+.code{font-size:40px;letter-spacing:4px;line-height:1.2;padding:14px 22px;border:3px solid #a0a0a0;background:#000;text-shadow:3px 3px 0 #3f3f3f;color:#ffffa0}
+
+/* ---------- livre ---------- */
+#stage{position:fixed;left:50%;top:0;width:360px;height:560px;transform-origin:50% 0;transform:translateX(-50%)}
+#livre{position:absolute;left:0;top:0;width:360px;height:433px;image-rendering:pixelated;display:block}
+#compteur{position:absolute;right:47px;top:29px;margin:0;font-size:16px;line-height:20px;color:#000;text-align:right;white-space:nowrap}
+.texte{position:absolute;left:37px;top:71px;width:276px;height:308px;margin:0;padding:0;border:0;border-radius:0;
+  background:transparent;resize:none;outline:0;overflow:hidden;
+  color:#000;caret-color:#000;caret-shape:underscore;
+  font-size:16px;line-height:22px;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;-webkit-appearance:none;appearance:none}
+#mesure{left:-9999px;visibility:hidden;pointer-events:none}
+.flbtn{position:absolute;top:372px;width:64px;height:44px;padding:0;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.flbtn[hidden]{display:none}
+.flbtn img{image-rendering:pixelated;pointer-events:none;display:block}
+.flbtn:hover img,.flbtn:focus-visible img{filter:brightness(.88) saturate(1.5)}
+.flbtn:focus-visible{outline:2px solid #000;outline-offset:-2px}
+#prec{left:54px}#suiv{left:234px}
+#actions{position:absolute;left:0;top:443px;width:360px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#etat{margin:0;min-height:16px;font-size:12px;color:#b8a88f}
+
+/* écran « livre fermé » */
+#ecran-ferme .logo{animation:none;filter:brightness(.8)}
+</style>
 </head>
 <body>
 
-  <p id="chargement">🐍 Chargement…</p>
+<!-- ACCUEIL -->
+<section class="screen actif" id="ecran-accueil" aria-label="Accueil">
+  <img class="logo" src="livre-item.png" alt="">
+  <h1>Mon Journal</h1>
+  <p class="sous">Un livre rien que pour toi.</p>
+  <button class="btn" id="btn-aller-creer" type="button">Nouveau journal</button>
+  <button class="btn" id="btn-aller-rejoindre" type="button">Rejoindre avec un code</button>
+  <p class="pied">Tes pages sont chiffrées et gardées sur cet appareil.</p>
+</section>
 
-  <!-- CONNEXION / INSCRIPTION -->
-  <section id="ecran-auth" class="auth" hidden>
-    <h1 class="logo">🐍 PokeSnake</h1>
-    <form id="form-auth">
-      <label>Pseudo
-        <input id="pseudo" autocomplete="username" autocapitalize="none" autocorrect="off" maxlength="20" required>
-      </label>
-      <label>Mot de passe (6 caractères minimum)
-        <input id="mdp" type="password" autocomplete="current-password" minlength="6" required>
-      </label>
-      <button class="btn principal" value="connexion">Se connecter</button>
-      <button class="btn" value="inscription">Créer mon compte</button>
-      <p id="erreur-auth" class="erreur" role="alert"></p>
-    </form>
-  </section>
+<!-- CRÉER -->
+<section class="screen" id="ecran-creer" aria-label="Nouveau journal">
+  <h2>Nouveau journal</h2>
+  <p class="sous">Un code à 6 chiffres va être créé pour ton prénom.</p>
+  <label class="lab" for="in-prenom-c">Ton prénom</label>
+  <input class="champ" id="in-prenom-c" type="text" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Prénom">
+  <p class="erreur" id="err-creer" role="alert"></p>
+  <button class="btn" id="btn-creer" type="button">Créer</button>
+  <button class="lien" data-retour type="button">‹ Retour</button>
+</section>
 
-  <!-- JEU -->
-  <div id="jeu" hidden>
-    <header>
-      <span id="nom-joueur"></span>
-      <span id="reserve" class="pastille"></span>
-    </header>
+<!-- CODE CRÉÉ -->
+<section class="screen" id="ecran-code" aria-label="Ton code">
+  <h2>Ton code secret</h2>
+  <div class="code" id="code-affiche" aria-live="polite">000 000</div>
+  <p class="sous">Note-le bien. Pour rouvrir ton journal, il faut ton prénom <b>et</b> ce code. Sans lui, tes pages sont perdues.</p>
+  <button class="btn petit" id="btn-copier" type="button">Copier le code</button>
+  <button class="btn" id="btn-ouvrir-livre" type="button">Ouvrir mon livre</button>
+</section>
 
-    <main>
-      <section id="vue-boosters" class="vue">
-        <div id="apercu" class="apercu"></div>
-        <div id="packs" class="packs"></div>
-        <p id="aide-pack" class="aide"></p>
-        <button id="btn-ouvrir" class="btn principal">Ouvrir le booster</button>
-        <button id="btn-chances" class="btn">Chances d'obtention</button>
-      </section>
+<!-- REJOINDRE -->
+<section class="screen" id="ecran-rejoindre" aria-label="Rejoindre avec un code">
+  <h2>Rejoindre</h2>
+  <label class="lab" for="in-prenom-r">Ton prénom</label>
+  <input class="champ" id="in-prenom-r" type="text" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Prénom">
+  <label class="lab" for="in-code-r">Ton code (6 chiffres)</label>
+  <input class="champ" id="in-code-r" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" spellcheck="false" placeholder="000000">
+  <p class="erreur" id="err-rejoindre" role="alert"></p>
+  <button class="btn" id="btn-rejoindre" type="button">Ouvrir</button>
+  <button class="lien" data-retour type="button">‹ Retour</button>
+</section>
 
-      <section id="vue-collection" class="vue" hidden>
-        <h2 id="titre-collection">Ma collection</h2>
-        <div id="grille" class="grille"></div>
-      </section>
-
-      <section id="vue-creer" class="vue" hidden>
-        <h2>Nouveau booster</h2>
-        <form id="form-pack">
-          <label>Nom du booster <input id="pack-nom" maxlength="24" required></label>
-          <p class="libelle">Photo du booster</p>
-          <div class="choix-photo">
-            <label class="btn">📷 Photo<input type="file" accept="image/*" capture="environment" data-cible="pack" hidden></label>
-            <label class="btn">🖼️ Galerie<input type="file" accept="image/*" data-cible="pack" hidden></label>
-          </div>
-          <img id="pack-photo" class="vignette" alt="Photo du booster" hidden>
-          <button class="btn principal">Créer le booster</button>
-        </form>
-
-        <h2>Nouvelle carte</h2>
-        <form id="form-carte">
-          <label>Nom de la carte <input id="carte-nom" maxlength="20" required></label>
-          <label>Dans quel booster ? <select id="carte-pack" required></select></label>
-          <label>Rareté <select id="carte-rarete"></select></label>
-          <p class="libelle">Photo de la carte</p>
-          <div class="choix-photo">
-            <label class="btn">📷 Photo<input type="file" accept="image/*" capture="environment" data-cible="carte" hidden></label>
-            <label class="btn">🖼️ Galerie<input type="file" accept="image/*" data-cible="carte" hidden></label>
-          </div>
-          <img id="carte-photo" class="vignette" alt="Photo de la carte" hidden>
-          <fieldset>
-            <legend>Pouvoir 1</legend>
-            <label>Nom <input id="p1-nom" maxlength="24" required></label>
-            <label>Attaque (0 à 500) <input id="p1-att" type="number" inputmode="numeric" min="0" max="500" step="1" required></label>
-          </fieldset>
-          <fieldset>
-            <legend>Pouvoir 2</legend>
-            <label>Nom <input id="p2-nom" maxlength="24" required></label>
-            <label>Attaque (0 à 500) <input id="p2-att" type="number" inputmode="numeric" min="0" max="500" step="1" required></label>
-          </fieldset>
-          <button class="btn principal">Créer la carte</button>
-        </form>
-
-        <h2>Gérer les boosters</h2>
-        <div id="liste-packs"></div>
-      </section>
-
-      <section id="vue-compte" class="vue" hidden>
-        <h2>Mon compte</h2>
-        <p id="info-compte"></p>
-        <button id="btn-deconnexion" class="btn">Se déconnecter</button>
-      </section>
-    </main>
-
-    <nav>
-      <button data-vue="boosters" class="actif">🎁<small>Boosters</small></button>
-      <button data-vue="collection">📒<small>Collection</small></button>
-      <button data-vue="creer" id="onglet-creer" hidden>➕<small>Créer</small></button>
-      <button data-vue="compte">👤<small>Compte</small></button>
-    </nav>
+<!-- LIVRE -->
+<section class="screen" id="ecran-livre" aria-label="Journal" style="padding:0">
+  <div id="stage">
+    <img id="livre" src="livre.png" alt="" draggable="false">
+    <p id="compteur">Page 1 sur 1</p>
+    <textarea id="texte" class="texte" aria-label="Page du journal" spellcheck="false" autocomplete="off"></textarea>
+    <textarea id="mesure" class="texte" tabindex="-1" aria-hidden="true"></textarea>
+    <button class="flbtn" id="prec" type="button" aria-label="Page précédente"><img src="fleche-g.png" width="48" height="28" alt=""></button>
+    <button class="flbtn" id="suiv" type="button" aria-label="Page suivante"><img src="fleche-d.png" width="47" height="28" alt=""></button>
+    <div id="actions">
+      <button class="btn" id="btn-termine" type="button">Terminé</button>
+      <button class="lien" id="btn-export" type="button">Copie en fichier .txt</button>
+      <p id="etat" aria-live="polite"></p>
+    </div>
   </div>
+</section>
 
-  <!-- FENÊTRE (ouverture de booster, détail de carte, chances) -->
-  <dialog id="fenetre">
-    <div id="contenu"></div>
-    <button id="btn-fermer" class="btn">Fermer</button>
-  </dialog>
+<!-- LIVRE FERMÉ -->
+<section class="screen" id="ecran-ferme" aria-label="Journal fermé">
+  <img class="logo" src="livre-item.png" alt="">
+  <h2>Journal enregistré</h2>
+  <p class="sous" id="ferme-msg">À bientôt !</p>
+  <p class="sous">Tu peux maintenant quitter l'application.</p>
+  <button class="btn" id="btn-rouvrir" type="button">Rouvrir un journal</button>
+</section>
 
-  <p id="message" role="status"></p>
+<script>
+"use strict";
+(() => {
+  const $ = s => document.querySelector(s);
+  const MAX_PAGES = 100;           // comme le livre et la plume de Minecraft
+  const PBKDF2_ITER = 150000;
+  const LOCK_AFTER_MS = 60000;     // verrouillage si l'app reste en arrière-plan
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const ecrans = ["accueil", "creer", "code", "rejoindre", "livre", "ferme"];
+  const ta = $("#texte"), mes = $("#mesure"), stage = $("#stage");
 
-  <script type="module" src="app.js"></script>
+  /* ---------- état de la session (rien n'est gardé après « Terminé ») ---------- */
+  let S = null;                    // {id, key, name, pages[], cur}
+  let hiddenAt = 0, saveTimer = 0, chain = Promise.resolve();
+
+  function show(nom) {
+    ecrans.forEach(n => $("#ecran-" + n).classList.toggle("actif", n === nom));
+    document.querySelectorAll(".erreur").forEach(e => e.textContent = "");
+    if (nom === "livre") fit(true);
+  }
+
+  /* ---------- crypto ---------- */
+  const normName = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const hex = u8 => [...u8].map(x => x.toString(16).padStart(2, "0")).join("");
+  const b64 = buf => { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
+  const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+
+  async function derive(name, code) {
+    const norm = normName(name);
+    const base = await crypto.subtle.importKey("raw", enc.encode(norm + "\u0000" + code), "PBKDF2", false, ["deriveBits"]);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits(
+      { name: "PBKDF2", hash: "SHA-256", iterations: PBKDF2_ITER, salt: enc.encode("mon-journal-v1|" + norm) }, base, 512));
+    const key = await crypto.subtle.importKey("raw", bits.slice(32), "AES-GCM", false, ["encrypt", "decrypt"]);
+    return { id: hex(bits.slice(0, 32)), key };          // 1re moitié = identifiant, 2e moitié = clé
+  }
+  const storeKey = id => "mj1:" + id;
+
+  function trimmed(pages) {
+    const p = pages.slice();
+    while (p.length > 1 && /^\s*$/.test(p[p.length - 1])) p.pop();
+    return p;
+  }
+
+  async function writeNow() {
+    if (!S) return;
+    const snap = JSON.stringify({ n: S.name, pages: trimmed(S.pages), cur: S.cur });
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, S.key, enc.encode(snap));
+    localStorage.setItem(storeKey(S.id), JSON.stringify({ v: 1, iv: b64(iv), ct: b64(ct), t: Date.now() }));
+  }
+  // écritures sérialisées : la dernière état connu gagne toujours
+  function flush() {
+    clearTimeout(saveTimer);
+    chain = chain.then(writeNow).then(() => { setEtat("Enregistré ✔"); return true; }, () => { setEtat("Non enregistré !"); return false; });
+    return chain;
+  }
+  function saveSoon() { setEtat("…"); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 500); }
+  function setEtat(t) { $("#etat").textContent = t; }
+
+  async function openJournal(name, code) {
+    const { id, key } = await derive(name, code);
+    const raw = localStorage.getItem(storeKey(id));
+    if (!raw) return null;
+    try {
+      const o = JSON.parse(raw);
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(o.iv) }, key, unb64(o.ct));
+      const d = JSON.parse(dec.decode(pt));
+      const pages = Array.isArray(d.pages) && d.pages.length ? d.pages.map(String) : [""];
+      return { id, key, name: d.n || name, pages, cur: Math.min(Math.max(+d.cur || 0, 0), pages.length - 1) };
+    } catch { return null; }
+  }
+
+  function randomCode() {
+    const lim = 4294967296 - (4294967296 % 900000), a = new Uint32Array(1);
+    do { crypto.getRandomValues(a); } while (a[0] >= lim);
+    return String(100000 + (a[0] % 900000));
+  }
+
+  /* ---------- mise à l'échelle (le livre est dessiné en 360 px puis agrandi) ---------- */
+  const STAGE_H = 560; let lastW = 0;
+  function fit(force) {
+    const w = innerWidth, h = innerHeight;
+    if (!force && w === lastW) return;          // ignore le clavier virtuel (hauteur seule)
+    lastW = w;
+    const s = Math.min(w / 360, h / STAGE_H, 2.2);
+    stage.style.transform = "translateX(-50%) scale(" + s + ")";
+    stage.style.top = Math.max(0, (h - STAGE_H * s) / 2) + "px";
+  }
+  addEventListener("resize", () => fit());
+  addEventListener("orientationchange", () => setTimeout(() => fit(true), 250));
+
+  /* ---------- le livre ---------- */
+  const fits = t => { mes.value = t; return mes.scrollHeight <= mes.clientHeight + 1; };
+
+  // découpe un texte trop long en plusieurs pages (à la fin d'un mot si possible)
+  function splitText(text) {
+    const segs = []; let start = 0;
+    while (segs.length < 300) {
+      const rest = text.slice(start);
+      if (fits(rest)) { segs.push({ s: start, e: text.length, skip: 0 }); break; }
+      let lo = 1, hi = rest.length - 1;
+      while (lo < hi) { const m = (lo + hi + 1) >> 1; if (fits(rest.slice(0, m))) lo = m; else hi = m - 1; }
+      let cut = lo;
+      if (!(/\s/.test(rest[cut]) || /\s/.test(rest[cut - 1]))) {
+        const ws = Math.max(rest.lastIndexOf(" ", cut - 1), rest.lastIndexOf("\n", cut - 1));
+        if (ws > 0) cut = ws + 1;
+      }
+      const skip = rest[cut] === "\n" ? 1 : 0;        // « Entrée » en bas de page : on repart en haut de la suivante
+      segs.push({ s: start, e: start + cut, skip });
+      start += cut + skip;
+    }
+    return segs;
+  }
+
+  function render(caret) {
+    ta.value = S.pages[S.cur];
+    $("#compteur").textContent = "Page " + (S.cur + 1) + " sur " + S.pages.length;
+    $("#prec").hidden = S.cur === 0;
+    $("#suiv").hidden = S.cur >= MAX_PAGES - 1;
+    if (caret != null) { ta.focus(); ta.setSelectionRange(caret, caret); }
+  }
+  const commit = () => { if (S) S.pages[S.cur] = ta.value; };
+
+  function onInput(e) {
+    if (!S || (e && e.isComposing)) return;
+    const text = ta.value, caret = ta.selectionStart;
+    if (fits(text)) { S.pages[S.cur] = text; saveSoon(); return; }
+    let segs = splitText(text);
+    const room = 1 + (MAX_PAGES - S.pages.length);
+    const cutOff = segs.length > room;
+    if (cutOff) segs = segs.slice(0, room);
+    const parts = segs.map(g => text.slice(g.s, g.e));
+    S.pages.splice(S.cur, 1, ...parts);
+    let target = S.cur, pos = parts[parts.length - 1].length;
+    for (let i = 0; i < segs.length; i++) {
+      const g = segs[i];
+      if (caret <= g.e) { target = S.cur + i; pos = caret - g.s; break; }
+      if (g.skip && caret === g.e + 1 && i + 1 < segs.length) { target = S.cur + i + 1; pos = 0; break; }
+      if (i === segs.length - 1) { target = S.cur + i; pos = parts[i].length; }
+    }
+    S.cur = target; render(pos); saveSoon();
+    if (cutOff) setEtat("Le livre est plein (100 pages)");
+  }
+  ta.addEventListener("input", onInput);
+  ta.addEventListener("compositionend", () => onInput());
+
+  function go(n) {
+    commit();
+    if (n < 0) return;
+    if (n >= S.pages.length) { if (S.pages.length >= MAX_PAGES) return; S.pages.push(""); }
+    S.cur = n; render(); saveSoon();
+    if (matchMedia("(pointer:fine)").matches) ta.focus();
+  }
+  $("#prec").addEventListener("click", () => go(S.cur - 1));
+  $("#suiv").addEventListener("click", () => go(S.cur + 1));
+
+  async function openBook(sess) {
+    S = sess; show("livre");
+    await document.fonts.load('16px "Monocraft"');
+    render(); setEtat("");
+    if (matchMedia("(pointer:fine)").matches) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+    navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {});
+  }
+
+  /* « Terminé » : enregistre, efface la session de la mémoire et referme le livre */
+  async function closeBook(versEcran) {
+    if (!S) return;
+    commit();
+    S.pages = trimmed(S.pages); S.cur = Math.min(S.cur, S.pages.length - 1);
+    if (!(await flush())) { setEtat("Non enregistré ! Fais une copie .txt"); return; }   // on ne ferme jamais sans avoir sauvegardé
+    const nom = S.name;
+    S = null; ta.value = ""; mes.value = "";
+    $("#ferme-msg").textContent = "À bientôt, " + nom + " !";
+    show(versEcran);
+    if (versEcran === "ferme") setTimeout(() => { try { window.close(); } catch {} }, 400);
+  }
+  $("#btn-termine").addEventListener("click", () => closeBook("ferme"));
+  $("#btn-rouvrir").addEventListener("click", () => show("accueil"));
+
+  /* export texte */
+  $("#btn-export").addEventListener("click", () => {
+    commit();
+    const p = trimmed(S.pages);
+    const txt = "Journal de " + S.name + "\n\n" + p.map((t, i) => "— Page " + (i + 1) + " —\n\n" + t).join("\n\n\n") + "\n";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain;charset=utf-8" }));
+    a.download = "journal-" + (normName(S.name).replace(/ /g, "-") || "livre") + ".txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+
+  /* sauvegarde + verrouillage quand l'app passe en arrière-plan */
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { hiddenAt = Date.now(); if (S) { commit(); flush(); } }
+    else if (S && hiddenAt && Date.now() - hiddenAt > LOCK_AFTER_MS) closeBook("accueil");
+  });
+  addEventListener("pagehide", () => { if (S) { commit(); flush(); } });
+
+  /* ---------- écrans d'entrée ---------- */
+  $("#btn-aller-creer").addEventListener("click", () => { show("creer"); $("#in-prenom-c").value = ""; $("#in-prenom-c").focus(); });
+  $("#btn-aller-rejoindre").addEventListener("click", () => { show("rejoindre"); $("#in-prenom-r").value = ""; $("#in-code-r").value = ""; $("#in-prenom-r").focus(); });
+  document.querySelectorAll("[data-retour]").forEach(b => b.addEventListener("click", () => show("accueil")));
+  $("#in-code-r").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6); });
+
+  function busy(btn, on, txt) { btn.disabled = on; if (on) { btn.dataset.t = btn.textContent; btn.textContent = txt; } else btn.textContent = btn.dataset.t || btn.textContent; }
+  const cryptoOk = () => !!(window.crypto && crypto.subtle);
+
+  let pending = null, shownCode = "";
+  $("#btn-creer").addEventListener("click", async () => {
+    const err = $("#err-creer"), btn = $("#btn-creer");
+    const name = $("#in-prenom-c").value.trim();
+    if (!normName(name)) { err.textContent = "Écris ton prénom."; return; }
+    if (!cryptoOk()) { err.textContent = "Ouvre l'app en https (GitHub Pages)."; return; }
+    busy(btn, true, "Création…");
+    try {
+      let code, d, tries = 0;
+      do { code = randomCode(); d = await derive(name, code); } while (localStorage.getItem(storeKey(d.id)) && ++tries < 20);
+      S = { id: d.id, key: d.key, name, pages: [""], cur: 0 };
+      await writeNow();                                  // le code est valable tout de suite
+      pending = S; S = null; shownCode = code;
+      $("#code-affiche").textContent = code.slice(0, 3) + " " + code.slice(3);
+      $("#btn-copier").textContent = "Copier le code";
+      show("code");
+    } catch (e) {
+      S = null; err.textContent = "Impossible d'enregistrer sur cet appareil.";
+    } finally { busy(btn, false); }
+  });
+  $("#btn-copier").addEventListener("click", async e => {
+    try { await navigator.clipboard.writeText(shownCode); e.target.textContent = "Copié ✔"; }
+    catch { e.target.textContent = "Note-le à la main"; }
+  });
+  $("#btn-ouvrir-livre").addEventListener("click", () => { const s = pending; pending = null; if (s) openBook(s); });
+
+  async function rejoindre() {
+    const err = $("#err-rejoindre"), btn = $("#btn-rejoindre");
+    const name = $("#in-prenom-r").value.trim(), code = $("#in-code-r").value;
+    err.textContent = "";
+    if (!normName(name) || code.length !== 6) { err.textContent = "Il faut ton prénom et un code à 6 chiffres."; return; }
+    if (!cryptoOk()) { err.textContent = "Ouvre l'app en https (GitHub Pages)."; return; }
+    busy(btn, true, "Ouverture…");
+    try {
+      const sess = await openJournal(name, code);
+      if (!sess) { err.textContent = "Aucun journal avec ce prénom et ce code sur cet appareil."; return; }
+      openBook(sess);
+    } finally { btn.disabled = false; btn.textContent = btn.dataset.t || btn.textContent; }
+  }
+  $("#btn-rejoindre").addEventListener("click", rejoindre);
+  ["#in-prenom-r", "#in-code-r"].forEach(s => $(s).addEventListener("keydown", e => { if (e.key === "Enter") rejoindre(); }));
+  $("#in-prenom-c").addEventListener("keydown", e => { if (e.key === "Enter") $("#btn-creer").click(); });
+
+  fit(true);
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
 </body>
 </html>
